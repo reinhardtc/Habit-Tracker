@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Streaks: Habit Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app__header">
+      <h1 class="app__title">Streaks</h1>
+      <p class="app__date" id="today-date"></p>
+    </header>
+
+    <section class="panel" aria-labelledby="add-heading">
+      <h2 class="panel__heading" id="add-heading">Add a habit</h2>
+      <form class="habit-form" id="habit-form" novalidate>
+        <label class="habit-form__label" for="habit-name">Habit name</label>
+        <div class="habit-form__row">
+          <input
+            class="habit-form__input"
+            id="habit-name"
+            name="habit-name"
+            type="text"
+            autocomplete="off"
+            placeholder="e.g. Read 10 pages"
+            aria-describedby="habit-error"
+          >
+          <button class="btn btn--primary" id="add-habit" type="submit">Add</button>
+        </div>
+        <p class="habit-form__error" id="habit-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="today-heading">
+      <div class="panel__top">
+        <h2 class="panel__heading" id="today-heading">Today</h2>
+        <p class="progress" id="progress" aria-live="polite"></p>
+      </div>
+      <p class="empty-state" id="empty-state">No habits yet. Add one above to start a streak.</p>
+      <ul class="habit-list" id="habit-list"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

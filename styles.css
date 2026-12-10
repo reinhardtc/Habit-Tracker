@@ -1,0 +1,246 @@
+/* ===== Base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --border: #e3ded3;
+  --accent: #e8590c;
+  --accent-dark: #c2410c;
+  --done: #2f9e44;
+  --done-bg: #ebfbee;
+  --danger: #c92a2a;
+  --radius: 12px;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ===== Layout ===== */
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.app__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.app__title {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.app__date {
+  margin: 0;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.panel__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.panel__heading {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+/* ===== Form ===== */
+.habit-form__label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
+.habit-form__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.habit-form__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.habit-form__input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.habit-form__input.is-invalid {
+  border-color: var(--danger);
+}
+
+.habit-form__error {
+  margin: 0.5rem 0 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  font: inherit;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn--primary:hover {
+  background: var(--accent-dark);
+}
+
+/* ===== Progress + empty state ===== */
+.progress {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.empty-state {
+  margin: 0.5rem 0;
+  color: var(--muted);
+  text-align: center;
+  padding: 1.5rem 0;
+}
+
+/* ===== Habit list (items are created by your JS) ===== */
+.habit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.habit {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.habit__check {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  color: transparent;
+}
+
+.habit__check:hover {
+  border-color: var(--done);
+}
+
+.habit__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.habit__streak {
+  font-size: 0.9rem;
+  color: var(--accent-dark);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.habit__delete {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+
+.habit__delete:hover {
+  color: var(--danger);
+  background: #fff5f5;
+}
+
+/* State: habit completed today */
+.habit.is-done {
+  background: var(--done-bg);
+  border-color: var(--done);
+}
+
+.habit.is-done .habit__check {
+  background: var(--done);
+  border-color: var(--done);
+  color: #fff;
+}
+
+.habit.is-done .habit__name {
+  color: var(--muted);
+}
+
+/* ===== Small screens ===== */
+@media (max-width: 480px) {
+  .app__title {
+    font-size: 1.6rem;
+  }
+
+  .habit {
+    flex-wrap: wrap;
+  }
+
+  .habit__streak {
+    order: 3;
+    width: 100%;
+    padding-left: 2.75rem;
+  }
+}
