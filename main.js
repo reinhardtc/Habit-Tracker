@@ -31,7 +31,7 @@ function validateInput(habitName) {
   habitInputEl.focus();
   if (habitName === "") {
     errorMsg.hidden = false;
-    errorMsg.textContent = "Please enter a valid input";
+    errorMsg.textContent = "Input must not be empty or spaces";
     habitFormEl.reset();
     return false;
   }
