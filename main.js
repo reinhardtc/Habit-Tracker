@@ -10,8 +10,12 @@ const errorMsg = document.getElementById("habit-error");
 function render() {
   habitListEl.textContent = "";
   habitList.forEach(({ habitName }) => {
+    const checkBtn = document.createElement("button");
     const newHabit = document.createElement("li");
+    newHabit.classList.add("habit");
+    checkBtn.classList.add("habit__check");
     newHabit.textContent = habitName;
+    newHabit.appendChild(checkBtn);
     habitListEl.appendChild(newHabit);
   });
   emptyStateMsg.hidden = habitList.length > 0;
