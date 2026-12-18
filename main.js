@@ -10,7 +10,7 @@ const progress = document.getElementById("progress");
 // render function
 function render() {
   habitListEl.textContent = "";
-  habitListArray.forEach(({ id, habitName }) => {
+  habitListArray.forEach(({ id, habitName, done }) => {
     // create new element for each habit
     const newHabit = document.createElement("li");
     newHabit.classList.add("habit");
@@ -19,16 +19,23 @@ function render() {
     const checkBtn = document.createElement("button");
     checkBtn.type = "button";
     checkBtn.classList.add("habit__check");
-    checkBtn.ariaLabel = `Mark ${habitName} as done`;
 
     const nameEl = document.createElement("span");
     nameEl.classList.add("habit__name");
     nameEl.textContent = habitName;
 
+    if (done) {
+      newHabit.classList.add("is-done");
+      checkBtn.ariaLabel = `Mark ${habitName} as not done`;
+    } else {
+      checkBtn.ariaLabel = `Mark ${habitName} as done`;
+    }
+
     newHabit.append(checkBtn, nameEl);
     habitListEl.appendChild(newHabit);
   });
-  progress.textContent = `${habitListArray.length} complete of ${habitListArray.length}`;
+  const doneHabits = habitListArray.filter((habit) => habit.done);
+  progress.textContent = habitListArray.length > 0 ? `${doneHabits.length} of ${habitListArray.length} done today` : "";
   emptyStateMsg.hidden = habitListArray.length > 0;
 }
 
@@ -39,6 +46,7 @@ function formSubmitHandler(e) {
   if (!validateInput(habitName)) return;
   habitListArray = [...habitListArray, { id: ++nextId, habitName, done: false }];
   habitFormEl.reset();
+  save();
   render();
 }
 
@@ -47,10 +55,11 @@ function habitListHandler(e) {
   const targetCheck = e.target;
   if (!targetCheck.classList.contains("habit__check")) return;
 
-  const targetHabit = targetCheck.parentElement;
-  const habitName = targetHabit.querySelector(".habit__name").textContent;
-  const habitStatus = targetHabit.classList.toggle("is-done");
-  targetCheck.ariaLabel = habitStatus ? `Mark ${habitName} as not done` : `Mark ${habitName} as done`;
+  const habitId = Number(targetCheck.parentElement.getAttribute("data-id"));
+  const matchedObj = habitListArray.find((habit) => habitId === habit.id);
+  matchedObj.done = !matchedObj.done;
+  save();
+  render();
 }
 // validate habit name for duplicates and length
 function validateInput(habitName) {
@@ -74,6 +83,11 @@ function validateInput(habitName) {
   }
   errorMsg.hidden = true;
   return true;
+}
+
+//save array to local storage
+function save() {
+  localStorage.setItem("Habits", JSON.stringify(habitListArray));
 }
 
 // event listeners
