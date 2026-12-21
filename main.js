@@ -1,4 +1,4 @@
-let habitListArray = [];
+let habitListArray = loadHabits();
 let nextId = Math.max(Number(localStorage.getItem("nextId")), ...habitListArray.map((habit) => habit.id));
 const habitInputEl = document.getElementById("habit-name");
 const habitListEl = document.getElementById("habit-list");
@@ -51,7 +51,7 @@ function formSubmitHandler(e) {
   if (!validateInput(habitName)) return;
   habitListArray = [...habitListArray, { id: ++nextId, habitName, done: false }];
   habitFormEl.reset();
-  save();
+  saveHabits();
   render();
 }
 
@@ -72,8 +72,7 @@ function updateHabitHandler(e) {
   } else {
     deleteHabit(habitId);
   }
-
-  save();
+  saveHabits();
   render();
 }
 // validate habit name for duplicates and length
@@ -112,8 +111,29 @@ function deleteHabit(habitId) {
 }
 
 //save array to local storage
-function save() {
+function saveHabits() {
   localStorage.setItem("Habits", JSON.stringify(habitListArray));
+}
+
+// load habits from local storage
+function loadHabits() {
+  const savedHabits = localStorage.getItem("Habits");
+  if (savedHabits) {
+    try {
+      const parsedArray = JSON.parse(savedHabits);
+      if (Array.isArray(parsedArray)) {
+        return parsedArray;
+      } else {
+        console.warn("Incorrect shape for saved habits. starting fresh");
+        localStorage.removeItem("Habits");
+        return [];
+      }
+    } catch {
+      console.warn("Saved habits were corrupted. Starting fresh");
+      return [];
+    }
+  }
+  return [];
 }
 
 // event listeners
