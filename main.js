@@ -20,6 +20,11 @@ function render() {
     checkBtn.type = "button";
     checkBtn.classList.add("habit__check");
 
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.classList.add("habit__delete");
+    deleteBtn.textContent = "Delete";
+
     const nameEl = document.createElement("span");
     nameEl.classList.add("habit__name");
     nameEl.textContent = habitName;
@@ -31,7 +36,7 @@ function render() {
       checkBtn.ariaLabel = `Mark ${habitName} as done`;
     }
 
-    newHabit.append(checkBtn, nameEl);
+    newHabit.append(checkBtn, nameEl, deleteBtn);
     habitListEl.appendChild(newHabit);
   });
   const doneHabits = habitListArray.filter((habit) => habit.done);
@@ -51,13 +56,23 @@ function formSubmitHandler(e) {
 }
 
 // handler function for full habit list
-function habitListHandler(e) {
-  const targetCheck = e.target;
-  if (!targetCheck.classList.contains("habit__check")) return;
+// handler function for full habit list
+function updateHabitHandler(e) {
+  const clicked = e.target;
+  const isCheck = clicked.classList.contains("habit__check");
+  const isDelete = clicked.classList.contains("habit__delete");
 
-  const habitId = Number(targetCheck.parentElement.getAttribute("data-id"));
-  const matchedObj = habitListArray.find((habit) => habitId === habit.id);
-  matchedObj.done = !matchedObj.done;
+  // guard clause: ignore clicks that aren't on a button we handle
+  if (!isCheck && !isDelete) return;
+
+  const habitId = Number(clicked.closest(".habit").getAttribute("data-id"));
+
+  if (isCheck) {
+    completeHabit(habitId);
+  } else {
+    deleteHabit(habitId);
+  }
+
   save();
   render();
 }
@@ -85,12 +100,23 @@ function validateInput(habitName) {
   return true;
 }
 
+// check off habit and toggle done state
+function completeHabit(habitId) {
+  const matchedObj = habitListArray.find((habit) => habitId === habit.id);
+  matchedObj.done = !matchedObj.done;
+}
+
+// delete habit from aray
+function deleteHabit(habitId) {
+  habitListArray = habitListArray.filter((habit) => habitId !== habit.id);
+}
+
 //save array to local storage
 function save() {
   localStorage.setItem("Habits", JSON.stringify(habitListArray));
 }
 
 // event listeners
-habitListEl.addEventListener("click", habitListHandler);
+habitListEl.addEventListener("click", updateHabitHandler);
 habitFormEl.addEventListener("submit", formSubmitHandler);
 render();
