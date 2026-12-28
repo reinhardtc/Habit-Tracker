@@ -10,7 +10,7 @@ const progress = document.getElementById("progress");
 // render function
 function render() {
   habitListEl.textContent = "";
-  habitListArray.forEach(({ id, habitName, done }) => {
+  habitListArray.forEach(({ id, habitName, checkIns }) => {
     // create new element for each habit
     const newHabit = document.createElement("li");
     newHabit.classList.add("habit");
@@ -29,17 +29,22 @@ function render() {
     nameEl.classList.add("habit__name");
     nameEl.textContent = habitName;
 
-    if (done) {
+    const currentStreak = getStreak(checkIns, new Date());
+    const streakEl = document.createElement("span");
+    streakEl.classList.add("habit__streak");
+    streakEl.textContent = `${currentStreak} ${currentStreak === 1 ? "day" : "days"}`;
+
+    if (checkIns.includes(getDayLabel(new Date()))) {
       newHabit.classList.add("is-done");
       checkBtn.ariaLabel = `Mark ${habitName} as not done`;
     } else {
       checkBtn.ariaLabel = `Mark ${habitName} as done`;
     }
 
-    newHabit.append(checkBtn, nameEl, deleteBtn);
+    newHabit.append(checkBtn, nameEl, streakEl, deleteBtn);
     habitListEl.appendChild(newHabit);
   });
-  const doneHabits = habitListArray.filter((habit) => habit.done);
+  const doneHabits = habitListArray.filter((habit) => habit.checkIns.includes(getDayLabel(new Date())));
   progress.textContent = habitListArray.length > 0 ? `${doneHabits.length} of ${habitListArray.length} done today` : "";
   emptyStateMsg.hidden = habitListArray.length > 0;
 }
@@ -49,13 +54,12 @@ function formSubmitHandler(e) {
   e.preventDefault();
   const habitName = habitInputEl.value.trim();
   if (!validateInput(habitName)) return;
-  habitListArray = [...habitListArray, { id: ++nextId, habitName, done: false }];
+  habitListArray = [...habitListArray, { id: ++nextId, habitName, checkIns: [] }];
   habitFormEl.reset();
   saveHabits();
   render();
 }
 
-// handler function for full habit list
 // handler function for full habit list
 function updateHabitHandler(e) {
   const clicked = e.target;
@@ -101,8 +105,13 @@ function validateInput(habitName) {
 
 // check off habit and toggle done state
 function completeHabit(habitId) {
+  const today = getDayLabel(new Date());
   const matchedObj = habitListArray.find((habit) => habitId === habit.id);
-  matchedObj.done = !matchedObj.done;
+  if (!matchedObj.checkIns.includes(today)) {
+    matchedObj.checkIns.push(today);
+  } else {
+    matchedObj.checkIns = matchedObj.checkIns.filter((label) => label !== today);
+  }
 }
 
 // delete habit from aray
@@ -134,6 +143,26 @@ function loadHabits() {
     }
   }
   return [];
+}
+
+// get label for day of completed habit
+function getDayLabel(date) {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  return `${year}-${month.toString().padStart(2, "0")}-${day.toString().padStart(2, "0")}`;
+}
+
+function getStreak(dateList, currentDate) {
+  let streak = 0;
+  if (!dateList.includes(getDayLabel(currentDate))) {
+    currentDate.setDate(currentDate.getDate() - 1);
+  }
+  while (dateList.includes(getDayLabel(currentDate))) {
+    ++streak;
+    currentDate.setDate(currentDate.getDate() - 1);
+  }
+  return streak;
 }
 
 // event listeners
